@@ -1,0 +1,1581 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>containers: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">lab3/containers/array.go (94.0%)</option>
+				
+				<option value="file1">lab3/containers/btree.go (87.5%)</option>
+				
+				<option value="file2">lab3/containers/dllist.go (91.8%)</option>
+				
+				<option value="file3">lab3/containers/hashtable.go (97.8%)</option>
+				
+				<option value="file4">lab3/containers/queue.go (94.2%)</option>
+				
+				<option value="file5">lab3/containers/sllist.go (85.3%)</option>
+				
+				<option value="file6">lab3/containers/stack.go (97.9%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package containers
+
+import (
+        "encoding/json"
+        "fmt"
+        "strings"
+)
+
+type Array struct {
+        data     []string
+        capacity int
+        size     int
+}
+
+func NewArray(initialCapacity int) *Array <span class="cov8" title="1">{
+        if initialCapacity &lt;= 0 </span><span class="cov8" title="1">{
+                initialCapacity = 10
+        }</span>
+        <span class="cov8" title="1">return &amp;Array{
+                data:     make([]string, initialCapacity),
+                capacity: initialCapacity,
+                size:     0,
+        }</span>
+}
+
+func (a *Array) resize() <span class="cov8" title="1">{
+        newCapacity := a.capacity * 2
+        newData := make([]string, newCapacity)
+        copy(newData, a.data)
+        a.data = newData
+        a.capacity = newCapacity
+}</span>
+
+func (a *Array) Append(value string) <span class="cov8" title="1">{
+        if a.size == a.capacity </span><span class="cov8" title="1">{
+                a.resize()
+        }</span>
+        <span class="cov8" title="1">a.data[a.size] = value
+        a.size++</span>
+}
+
+func (a *Array) InsertAt(index int, value string) error <span class="cov8" title="1">{
+        if index &lt; 0 || index &gt; a.size </span><span class="cov0" title="0">{
+                return fmt.Errorf("index out of range")
+        }</span>
+        
+        <span class="cov8" title="1">if a.size == a.capacity </span><span class="cov0" title="0">{
+                a.resize()
+        }</span>
+        
+        <span class="cov8" title="1">for i := a.size; i &gt; index; i-- </span><span class="cov8" title="1">{
+                a.data[i] = a.data[i-1]
+        }</span>
+        
+        <span class="cov8" title="1">a.data[index] = value
+        a.size++
+        return nil</span>
+}
+
+func (a *Array) GetAt(index int) (string, error) <span class="cov8" title="1">{
+        if index &lt; 0 || index &gt;= a.size </span><span class="cov8" title="1">{
+                return "", fmt.Errorf("index out of range")
+        }</span>
+        <span class="cov8" title="1">return a.data[index], nil</span>
+}
+
+func (a *Array) RemoveAt(index int) error <span class="cov8" title="1">{
+        if index &lt; 0 || index &gt;= a.size </span><span class="cov0" title="0">{
+                return fmt.Errorf("index out of range")
+        }</span>
+        
+        <span class="cov8" title="1">for i := index; i &lt; a.size-1; i++ </span><span class="cov8" title="1">{
+                a.data[i] = a.data[i+1]
+        }</span>
+        <span class="cov8" title="1">a.size--
+        return nil</span>
+}
+
+func (a *Array) SetAt(index int, value string) error <span class="cov8" title="1">{
+        if index &lt; 0 || index &gt;= a.size </span><span class="cov8" title="1">{
+                return fmt.Errorf("index out of range")
+        }</span>
+        <span class="cov8" title="1">a.data[index] = value
+        return nil</span>
+}
+
+func (a *Array) Find(value string) (int, bool) <span class="cov8" title="1">{
+        for i := 0; i &lt; a.size; i++ </span><span class="cov8" title="1">{
+                if a.data[i] == value </span><span class="cov8" title="1">{
+                        return i, true
+                }</span>
+        }
+        <span class="cov8" title="1">return -1, false</span>
+}
+
+func (a *Array) Contains(value string) bool <span class="cov8" title="1">{
+        _, found := a.Find(value)
+        return found
+}</span>
+
+func (a *Array) Size() int <span class="cov8" title="1">{
+        return a.size
+}</span>
+
+func (a *Array) Capacity() int <span class="cov8" title="1">{
+        return a.capacity
+}</span>
+
+func (a *Array) IsEmpty() bool <span class="cov8" title="1">{
+        return a.size == 0
+}</span>
+
+func (a *Array) Clear() <span class="cov8" title="1">{
+        a.data = make([]string, a.capacity)
+        a.size = 0
+}</span>
+
+func (a *Array) String() string <span class="cov8" title="1">{
+        if a.size == 0 </span><span class="cov8" title="1">{
+                return "[]"
+        }</span>
+        
+        <span class="cov8" title="1">var sb strings.Builder
+        sb.WriteString("[")
+        for i := 0; i &lt; a.size; i++ </span><span class="cov8" title="1">{
+                sb.WriteString(a.data[i])
+                if i &lt; a.size-1 </span><span class="cov8" title="1">{
+                        sb.WriteString(", ")
+                }</span>
+        }
+        <span class="cov8" title="1">sb.WriteString("]")
+        return sb.String()</span>
+}
+
+func (a *Array) Serialize() ([]byte, error) <span class="cov8" title="1">{
+        type ArrayData struct {
+                Data []string `json:"data"`
+                Size int      `json:"size"`
+        }
+        
+        data := ArrayData{
+                Data: a.data[:a.size],
+                Size: a.size,
+        }
+        
+        return json.Marshal(data)
+}</span>
+
+func (a *Array) Deserialize(data []byte) error <span class="cov8" title="1">{
+        type ArrayData struct {
+                Data []string `json:"data"`
+                Size int      `json:"size"`
+        }
+        
+        var ad ArrayData
+        if err := json.Unmarshal(data, &amp;ad); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        
+        <span class="cov8" title="1">a.data = make([]string, len(ad.Data))
+        copy(a.data, ad.Data)
+        a.size = ad.Size
+        a.capacity = len(ad.Data)
+        
+        return nil</span>
+}</pre>
+		
+		<pre class="file" id="file1" style="display: none">// containers/bst.go (бинарное дерево поиска)
+package containers
+
+import (
+        "encoding/json"
+        "strings"
+)
+
+// BSTNode - узел бинарного дерева поиска
+type BSTNode struct {
+        Value string  `json:"value"`
+        Left  *BSTNode `json:"left,omitempty"`
+        Right *BSTNode `json:"right,omitempty"`
+}
+
+// BinarySearchTree - бинарное дерево поиска
+type BinarySearchTree struct {
+        root *BSTNode
+        size int
+}
+
+// NewBinarySearchTree создает новое бинарное дерево поиска
+func NewBinarySearchTree() *BinarySearchTree <span class="cov8" title="1">{
+        return &amp;BinarySearchTree{
+                root: nil,
+                size: 0,
+        }
+}</span>
+
+// Insert вставляет значение в дерево
+func (bst *BinarySearchTree) Insert(value string) <span class="cov8" title="1">{
+        if bst.root == nil </span><span class="cov8" title="1">{
+                bst.root = &amp;BSTNode{Value: value}
+                bst.size++
+                return
+        }</span>
+        
+        <span class="cov8" title="1">bst.insertNode(bst.root, value)</span>
+}
+
+func (bst *BinarySearchTree) insertNode(node *BSTNode, value string) <span class="cov8" title="1">{
+        if value &lt; node.Value </span><span class="cov8" title="1">{
+                if node.Left == nil </span><span class="cov8" title="1">{
+                        node.Left = &amp;BSTNode{Value: value}
+                        bst.size++
+                }</span> else<span class="cov8" title="1"> {
+                        bst.insertNode(node.Left, value)
+                }</span>
+        } else<span class="cov8" title="1"> if value &gt; node.Value </span><span class="cov8" title="1">{
+                if node.Right == nil </span><span class="cov8" title="1">{
+                        node.Right = &amp;BSTNode{Value: value}
+                        bst.size++
+                }</span> else<span class="cov8" title="1"> {
+                        bst.insertNode(node.Right, value)
+                }</span>
+        }
+        // Если значение равно, ничего не делаем (без дубликатов)
+}
+
+// Search ищет значение в дереве
+func (bst *BinarySearchTree) Search(value string) bool <span class="cov8" title="1">{
+        return bst.searchNode(bst.root, value)
+}</span>
+
+func (bst *BinarySearchTree) searchNode(node *BSTNode, value string) bool <span class="cov8" title="1">{
+        if node == nil </span><span class="cov8" title="1">{
+                return false
+        }</span>
+        
+        <span class="cov8" title="1">if value == node.Value </span><span class="cov8" title="1">{
+                return true
+        }</span> else<span class="cov8" title="1"> if value &lt; node.Value </span><span class="cov8" title="1">{
+                return bst.searchNode(node.Left, value)
+        }</span> else<span class="cov8" title="1"> {
+                return bst.searchNode(node.Right, value)
+        }</span>
+}
+
+// Remove удаляет значение из дерева
+func (bst *BinarySearchTree) Remove(value string) bool <span class="cov8" title="1">{
+        if bst.root == nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        
+        <span class="cov8" title="1">var removed bool
+        bst.root, removed = bst.removeNode(bst.root, value)
+        if removed </span><span class="cov8" title="1">{
+                bst.size--
+        }</span>
+        <span class="cov8" title="1">return removed</span>
+}
+
+func (bst *BinarySearchTree) removeNode(node *BSTNode, value string) (*BSTNode, bool) <span class="cov8" title="1">{
+        if node == nil </span><span class="cov0" title="0">{
+                return nil, false
+        }</span>
+        
+        <span class="cov8" title="1">if value &lt; node.Value </span><span class="cov8" title="1">{
+                var removed bool
+                node.Left, removed = bst.removeNode(node.Left, value)
+                return node, removed
+        }</span> else<span class="cov8" title="1"> if value &gt; node.Value </span><span class="cov8" title="1">{
+                var removed bool
+                node.Right, removed = bst.removeNode(node.Right, value)
+                return node, removed
+        }</span> else<span class="cov8" title="1"> {
+                // Нашли узел для удаления
+                if node.Left == nil </span><span class="cov8" title="1">{
+                        return node.Right, true
+                }</span> else<span class="cov0" title="0"> if node.Right == nil </span><span class="cov0" title="0">{
+                        return node.Left, true
+                }</span> else<span class="cov0" title="0"> {
+                        // У узла есть оба потомка
+                        minRight := bst.findMin(node.Right)
+                        node.Value = minRight.Value
+                        node.Right, _ = bst.removeNode(node.Right, minRight.Value)
+                        return node, true
+                }</span>
+        }
+}
+
+func (bst *BinarySearchTree) findMin(node *BSTNode) *BSTNode <span class="cov0" title="0">{
+        current := node
+        for current.Left != nil </span><span class="cov0" title="0">{
+                current = current.Left
+        }</span>
+        <span class="cov0" title="0">return current</span>
+}
+
+// InOrder обход дерева в порядке возрастания
+func (bst *BinarySearchTree) InOrder() []string <span class="cov8" title="1">{
+        var result []string
+        bst.inOrderTraversal(bst.root, &amp;result)
+        return result
+}</span>
+
+func (bst *BinarySearchTree) inOrderTraversal(node *BSTNode, result *[]string) <span class="cov8" title="1">{
+        if node == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        
+        <span class="cov8" title="1">bst.inOrderTraversal(node.Left, result)
+        *result = append(*result, node.Value)
+        bst.inOrderTraversal(node.Right, result)</span>
+}
+
+// PreOrder прямой обход дерева
+func (bst *BinarySearchTree) PreOrder() []string <span class="cov8" title="1">{
+        var result []string
+        bst.preOrderTraversal(bst.root, &amp;result)
+        return result
+}</span>
+
+func (bst *BinarySearchTree) preOrderTraversal(node *BSTNode, result *[]string) <span class="cov8" title="1">{
+        if node == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        
+        <span class="cov8" title="1">*result = append(*result, node.Value)
+        bst.preOrderTraversal(node.Left, result)
+        bst.preOrderTraversal(node.Right, result)</span>
+}
+
+// PostOrder обратный обход дерева
+func (bst *BinarySearchTree) PostOrder() []string <span class="cov8" title="1">{
+        var result []string
+        bst.postOrderTraversal(bst.root, &amp;result)
+        return result
+}</span>
+
+func (bst *BinarySearchTree) postOrderTraversal(node *BSTNode, result *[]string) <span class="cov8" title="1">{
+        if node == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        
+        <span class="cov8" title="1">bst.postOrderTraversal(node.Left, result)
+        bst.postOrderTraversal(node.Right, result)
+        *result = append(*result, node.Value)</span>
+}
+
+// Size возвращает количество элементов
+func (bst *BinarySearchTree) Size() int <span class="cov8" title="1">{
+        return bst.size
+}</span>
+
+// IsEmpty проверяет, пусто ли дерево
+func (bst *BinarySearchTree) IsEmpty() bool <span class="cov8" title="1">{
+        return bst.size == 0
+}</span>
+
+// Clear очищает дерево
+func (bst *BinarySearchTree) Clear() <span class="cov8" title="1">{
+        bst.root = nil
+        bst.size = 0
+}</span>
+
+// Height возвращает высоту дерева
+func (bst *BinarySearchTree) Height() int <span class="cov8" title="1">{
+        return bst.calculateHeight(bst.root)
+}</span>
+
+func (bst *BinarySearchTree) calculateHeight(node *BSTNode) int <span class="cov8" title="1">{
+        if node == nil </span><span class="cov8" title="1">{
+                return 0
+        }</span>
+        
+        <span class="cov8" title="1">leftHeight := bst.calculateHeight(node.Left)
+        rightHeight := bst.calculateHeight(node.Right)
+        
+        if leftHeight &gt; rightHeight </span><span class="cov0" title="0">{
+                return leftHeight + 1
+        }</span>
+        <span class="cov8" title="1">return rightHeight + 1</span>
+}
+
+// String возвращает строковое представление дерева
+func (bst *BinarySearchTree) String() string <span class="cov8" title="1">{
+        if bst.root == nil </span><span class="cov8" title="1">{
+                return "Empty tree"
+        }</span>
+        
+        <span class="cov8" title="1">var sb strings.Builder
+        bst.printTree(bst.root, 0, &amp;sb)
+        return sb.String()</span>
+}
+
+func (bst *BinarySearchTree) printTree(node *BSTNode, depth int, sb *strings.Builder) <span class="cov8" title="1">{
+        if node == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        
+        <span class="cov8" title="1">bst.printTree(node.Right, depth+1, sb)
+        
+        for i := 0; i &lt; depth; i++ </span><span class="cov8" title="1">{
+                sb.WriteString("    ")
+        }</span>
+        <span class="cov8" title="1">sb.WriteString(node.Value)
+        sb.WriteString("\n")
+        
+        bst.printTree(node.Left, depth+1, sb)</span>
+}
+
+// Serialize сериализует дерево в JSON
+func (bst *BinarySearchTree) Serialize() ([]byte, error) <span class="cov8" title="1">{
+        return json.Marshal(bst.root)
+}</span>
+
+// Deserialize десериализует дерево из JSON
+func (bst *BinarySearchTree) Deserialize(data []byte) error <span class="cov8" title="1">{
+        var root *BSTNode
+        if err := json.Unmarshal(data, &amp;root); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        
+        <span class="cov8" title="1">bst.root = root
+        // Пересчитываем размер
+        bst.size = bst.countNodes(root)
+        return nil</span>
+}
+
+func (bst *BinarySearchTree) countNodes(node *BSTNode) int <span class="cov8" title="1">{
+        if node == nil </span><span class="cov8" title="1">{
+                return 0
+        }</span>
+        <span class="cov8" title="1">return 1 + bst.countNodes(node.Left) + bst.countNodes(node.Right)</span>
+}</pre>
+		
+		<pre class="file" id="file2" style="display: none">package containers
+
+import (
+        "encoding/json"
+        "fmt"
+        "strings"
+)
+
+type DLNode struct {
+        value string
+        prev  *DLNode
+        next  *DLNode
+}
+
+type DLList struct {
+        head *DLNode
+        tail *DLNode
+        size int
+}
+
+func NewDLList() *DLList <span class="cov8" title="1">{
+        return &amp;DLList{
+                head: nil,
+                tail: nil,
+                size: 0,
+        }
+}</span>
+
+func (l *DLList) AddToHead(value string) <span class="cov8" title="1">{
+        newNode := &amp;DLNode{value: value}
+        
+        if l.head == nil </span><span class="cov8" title="1">{
+                l.head = newNode
+                l.tail = newNode
+        }</span> else<span class="cov8" title="1"> {
+                newNode.next = l.head
+                l.head.prev = newNode
+                l.head = newNode
+        }</span>
+        <span class="cov8" title="1">l.size++</span>
+}
+
+func (l *DLList) AddToTail(value string) <span class="cov8" title="1">{
+        newNode := &amp;DLNode{value: value}
+        
+        if l.tail == nil </span><span class="cov8" title="1">{
+                l.head = newNode
+                l.tail = newNode
+        }</span> else<span class="cov8" title="1"> {
+                newNode.prev = l.tail
+                l.tail.next = newNode
+                l.tail = newNode
+        }</span>
+        <span class="cov8" title="1">l.size++</span>
+}
+
+func (l *DLList) AddBefore(targetValue, newValue string) error <span class="cov8" title="1">{
+        current := l.head
+        for current != nil &amp;&amp; current.value != targetValue </span><span class="cov8" title="1">{
+                current = current.next
+        }</span>
+        
+        <span class="cov8" title="1">if current == nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("target value not found")
+        }</span>
+        
+        <span class="cov8" title="1">if current == l.head </span><span class="cov0" title="0">{
+                l.AddToHead(newValue)
+                return nil
+        }</span>
+        
+        <span class="cov8" title="1">newNode := &amp;DLNode{value: newValue}
+        newNode.prev = current.prev
+        newNode.next = current
+        current.prev.next = newNode
+        current.prev = newNode
+        l.size++
+        return nil</span>
+}
+
+func (l *DLList) AddAfter(targetValue, newValue string) error <span class="cov8" title="1">{
+        current := l.head
+        for current != nil &amp;&amp; current.value != targetValue </span><span class="cov0" title="0">{
+                current = current.next
+        }</span>
+        
+        <span class="cov8" title="1">if current == nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("target value not found")
+        }</span>
+        
+        <span class="cov8" title="1">if current == l.tail </span><span class="cov0" title="0">{
+                l.AddToTail(newValue)
+                return nil
+        }</span>
+        
+        <span class="cov8" title="1">newNode := &amp;DLNode{value: newValue}
+        newNode.prev = current
+        newNode.next = current.next
+        current.next.prev = newNode
+        current.next = newNode
+        l.size++
+        return nil</span>
+}
+
+func (l *DLList) RemoveHead() error <span class="cov8" title="1">{
+        if l.head == nil </span><span class="cov8" title="1">{
+                return fmt.Errorf("list is empty")
+        }</span>
+        
+        <span class="cov8" title="1">if l.head == l.tail </span><span class="cov8" title="1">{
+                l.head = nil
+                l.tail = nil
+        }</span> else<span class="cov8" title="1"> {
+                l.head = l.head.next
+                if l.head != nil </span><span class="cov8" title="1">{
+                        l.head.prev = nil
+                }</span>
+        }
+        <span class="cov8" title="1">l.size--
+        return nil</span>
+}
+
+func (l *DLList) RemoveTail() error <span class="cov8" title="1">{
+        if l.tail == nil </span><span class="cov8" title="1">{
+                return fmt.Errorf("list is empty")
+        }</span>
+        
+        <span class="cov8" title="1">if l.head == l.tail </span><span class="cov0" title="0">{
+                l.head = nil
+                l.tail = nil
+        }</span> else<span class="cov8" title="1"> {
+                l.tail = l.tail.prev
+                if l.tail != nil </span><span class="cov8" title="1">{
+                        l.tail.next = nil
+                }</span>
+        }
+        <span class="cov8" title="1">l.size--
+        return nil</span>
+}
+
+func (l *DLList) RemoveByValue(value string) error <span class="cov8" title="1">{
+        current := l.head
+        for current != nil &amp;&amp; current.value != value </span><span class="cov8" title="1">{
+                current = current.next
+        }</span>
+        
+        <span class="cov8" title="1">if current == nil </span><span class="cov8" title="1">{
+                return fmt.Errorf("value not found")
+        }</span>
+        
+        <span class="cov8" title="1">if current == l.head </span><span class="cov8" title="1">{
+                return l.RemoveHead()
+        }</span>
+        
+        <span class="cov8" title="1">if current == l.tail </span><span class="cov0" title="0">{
+                return l.RemoveTail()
+        }</span>
+        
+        <span class="cov8" title="1">current.prev.next = current.next
+        current.next.prev = current.prev
+        l.size--
+        return nil</span>
+}
+
+func (l *DLList) Find(value string) *DLNode <span class="cov8" title="1">{
+        current := l.head
+        for current != nil </span><span class="cov8" title="1">{
+                if current.value == value </span><span class="cov8" title="1">{
+                        return current
+                }</span>
+                <span class="cov8" title="1">current = current.next</span>
+        }
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (l *DLList) Contains(value string) bool <span class="cov8" title="1">{
+        return l.Find(value) != nil
+}</span>
+
+func (l *DLList) Size() int <span class="cov8" title="1">{
+        return l.size
+}</span>
+
+func (l *DLList) IsEmpty() bool <span class="cov8" title="1">{
+        return l.size == 0
+}</span>
+
+func (l *DLList) Clear() <span class="cov8" title="1">{
+        l.head = nil
+        l.tail = nil
+        l.size = 0
+}</span>
+
+func (l *DLList) GetHead() *DLNode <span class="cov8" title="1">{
+        return l.head
+}</span>
+
+func (l *DLList) GetTail() *DLNode <span class="cov8" title="1">{
+        return l.tail
+}</span>
+
+func (l *DLList) StringForward() string <span class="cov8" title="1">{
+        if l.head == nil </span><span class="cov8" title="1">{
+                return "[]"
+        }</span>
+        
+        <span class="cov8" title="1">var sb strings.Builder
+        sb.WriteString("[")
+        
+        current := l.head
+        for current != nil </span><span class="cov8" title="1">{
+                sb.WriteString(current.value)
+                if current.next != nil </span><span class="cov8" title="1">{
+                        sb.WriteString(" &lt;-&gt; ")
+                }</span>
+                <span class="cov8" title="1">current = current.next</span>
+        }
+        <span class="cov8" title="1">sb.WriteString("]")
+        return sb.String()</span>
+}
+
+func (l *DLList) StringBackward() string <span class="cov8" title="1">{
+        if l.tail == nil </span><span class="cov8" title="1">{
+                return "[]"
+        }</span>
+        
+        <span class="cov8" title="1">var sb strings.Builder
+        sb.WriteString("[")
+        
+        current := l.tail
+        for current != nil </span><span class="cov8" title="1">{
+                sb.WriteString(current.value)
+                if current.prev != nil </span><span class="cov8" title="1">{
+                        sb.WriteString(" &lt;-&gt; ")
+                }</span>
+                <span class="cov8" title="1">current = current.prev</span>
+        }
+        <span class="cov8" title="1">sb.WriteString("]")
+        return sb.String()</span>
+}
+
+func (l *DLList) Serialize() ([]byte, error) <span class="cov8" title="1">{
+        type ListNode struct {
+                Value string `json:"value"`
+        }
+        
+        var nodes []ListNode
+        current := l.head
+        for current != nil </span><span class="cov8" title="1">{
+                nodes = append(nodes, ListNode{Value: current.value})
+                current = current.next
+        }</span>
+        
+        <span class="cov8" title="1">data := map[string]interface{}{
+                "nodes": nodes,
+                "size":  l.size,
+        }
+        
+        return json.Marshal(data)</span>
+}
+
+func (l *DLList) Deserialize(data []byte) error <span class="cov8" title="1">{
+        type ListNode struct {
+                Value string `json:"value"`
+        }
+        
+        var container struct {
+                Nodes []ListNode `json:"nodes"`
+                Size  int        `json:"size"`
+        }
+        
+        if err := json.Unmarshal(data, &amp;container); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        
+        <span class="cov8" title="1">l.Clear()
+        for _, node := range container.Nodes </span><span class="cov8" title="1">{
+                l.AddToTail(node.Value)
+        }</span>
+        
+        <span class="cov8" title="1">return nil</span>
+}</pre>
+		
+		<pre class="file" id="file3" style="display: none">// containers/hashtable.go
+package containers
+
+import (
+        "encoding/json"
+        "fmt"
+        "hash/fnv"
+        "strings"
+)
+
+// HashTableNode - узел хеш-таблицы
+type HashTableNode struct {
+        Key   string `json:"key"`
+        Value string `json:"value"`
+        Next  *HashTableNode `json:"-"`
+}
+
+// HashTable - хеш-таблица с цепочками
+type HashTable struct {
+        buckets []*HashTableNode
+        size    int
+        capacity int
+}
+
+// NewHashTable создает новую хеш-таблицу
+func NewHashTable(capacity int) *HashTable <span class="cov8" title="1">{
+        if capacity &lt;= 0 </span><span class="cov0" title="0">{
+                capacity = 16
+        }</span>
+        <span class="cov8" title="1">return &amp;HashTable{
+                buckets: make([]*HashTableNode, capacity),
+                size:    0,
+                capacity: capacity,
+        }</span>
+}
+
+// hash вычисляет хеш ключа
+func (ht *HashTable) hash(key string) int <span class="cov8" title="1">{
+        h := fnv.New32a()
+        h.Write([]byte(key))
+        return int(h.Sum32()) % ht.capacity
+}</span>
+
+// Insert вставляет пару ключ-значение
+func (ht *HashTable) Insert(key, value string) <span class="cov8" title="1">{
+        index := ht.hash(key)
+        
+        // Проверяем, существует ли уже ключ
+        current := ht.buckets[index]
+        for current != nil </span><span class="cov8" title="1">{
+                if current.Key == key </span><span class="cov8" title="1">{
+                        current.Value = value // Обновляем значение
+                        return
+                }</span>
+                <span class="cov8" title="1">current = current.Next</span>
+        }
+        
+        // Добавляем новый узел в начало цепочки
+        <span class="cov8" title="1">newNode := &amp;HashTableNode{Key: key, Value: value, Next: ht.buckets[index]}
+        ht.buckets[index] = newNode
+        ht.size++</span>
+}
+
+// Get возвращает значение по ключу
+func (ht *HashTable) Get(key string) (string, bool) <span class="cov8" title="1">{
+        index := ht.hash(key)
+        current := ht.buckets[index]
+        
+        for current != nil </span><span class="cov8" title="1">{
+                if current.Key == key </span><span class="cov8" title="1">{
+                        return current.Value, true
+                }</span>
+                <span class="cov8" title="1">current = current.Next</span>
+        }
+        
+        <span class="cov8" title="1">return "", false</span>
+}
+
+// Remove удаляет пару ключ-значение
+func (ht *HashTable) Remove(key string) bool <span class="cov8" title="1">{
+        index := ht.hash(key)
+        current := ht.buckets[index]
+        var prev *HashTableNode
+        
+        for current != nil </span><span class="cov8" title="1">{
+                if current.Key == key </span><span class="cov8" title="1">{
+                        if prev == nil </span><span class="cov8" title="1">{
+                                ht.buckets[index] = current.Next
+                        }</span> else<span class="cov8" title="1"> {
+                                prev.Next = current.Next
+                        }</span>
+                        <span class="cov8" title="1">ht.size--
+                        return true</span>
+                }
+                <span class="cov8" title="1">prev = current
+                current = current.Next</span>
+        }
+        
+        <span class="cov8" title="1">return false</span>
+}
+
+// Contains проверяет наличие ключа
+func (ht *HashTable) Contains(key string) bool <span class="cov8" title="1">{
+        _, found := ht.Get(key)
+        return found
+}</span>
+
+// Size возвращает количество элементов
+func (ht *HashTable) Size() int <span class="cov8" title="1">{
+        return ht.size
+}</span>
+
+// IsEmpty проверяет, пуста ли таблица
+func (ht *HashTable) IsEmpty() bool <span class="cov8" title="1">{
+        return ht.size == 0
+}</span>
+
+// Clear очищает таблицу
+func (ht *HashTable) Clear() <span class="cov8" title="1">{
+        ht.buckets = make([]*HashTableNode, ht.capacity)
+        ht.size = 0
+}</span>
+
+// Keys возвращает все ключи
+func (ht *HashTable) Keys() []string <span class="cov8" title="1">{
+        keys := make([]string, 0, ht.size)
+        
+        for _, bucket := range ht.buckets </span><span class="cov8" title="1">{
+                current := bucket
+                for current != nil </span><span class="cov8" title="1">{
+                        keys = append(keys, current.Key)
+                        current = current.Next
+                }</span>
+        }
+        
+        <span class="cov8" title="1">return keys</span>
+}
+
+// Values возвращает все значения
+func (ht *HashTable) Values() []string <span class="cov8" title="1">{
+        values := make([]string, 0, ht.size)
+        
+        for _, bucket := range ht.buckets </span><span class="cov8" title="1">{
+                current := bucket
+                for current != nil </span><span class="cov8" title="1">{
+                        values = append(values, current.Value)
+                        current = current.Next
+                }</span>
+        }
+        
+        <span class="cov8" title="1">return values</span>
+}
+
+// String возвращает строковое представление таблицы
+func (ht *HashTable) String() string <span class="cov8" title="1">{
+        var sb strings.Builder
+        sb.WriteString("HashTable {\n")
+        
+        for i, bucket := range ht.buckets </span><span class="cov8" title="1">{
+                if bucket != nil </span><span class="cov8" title="1">{
+                        sb.WriteString(fmt.Sprintf("  [%d]: ", i))
+                        current := bucket
+                        for current != nil </span><span class="cov8" title="1">{
+                                sb.WriteString(fmt.Sprintf("%s:%s", current.Key, current.Value))
+                                if current.Next != nil </span><span class="cov8" title="1">{
+                                        sb.WriteString(" -&gt; ")
+                                }</span>
+                                <span class="cov8" title="1">current = current.Next</span>
+                        }
+                        <span class="cov8" title="1">sb.WriteString("\n")</span>
+                }
+        }
+        
+        <span class="cov8" title="1">sb.WriteString("}")
+        return sb.String()</span>
+}
+
+// Serialize сериализует хеш-таблицу в JSON
+func (ht *HashTable) Serialize() ([]byte, error) <span class="cov8" title="1">{
+        type Entry struct {
+                Key   string `json:"key"`
+                Value string `json:"value"`
+        }
+        
+        var entries []Entry
+        
+        for _, bucket := range ht.buckets </span><span class="cov8" title="1">{
+                current := bucket
+                for current != nil </span><span class="cov8" title="1">{
+                        entries = append(entries, Entry{Key: current.Key, Value: current.Value})
+                        current = current.Next
+                }</span>
+        }
+        
+        <span class="cov8" title="1">data := map[string]interface{}{
+                "entries":  entries,
+                "size":     ht.size,
+                "capacity": ht.capacity,
+        }
+        
+        return json.Marshal(data)</span>
+}
+
+// Deserialize десериализует хеш-таблицу из JSON
+func (ht *HashTable) Deserialize(data []byte) error <span class="cov8" title="1">{
+        type Entry struct {
+                Key   string `json:"key"`
+                Value string `json:"value"`
+        }
+        
+        var container struct {
+                Entries  []Entry `json:"entries"`
+                Size     int     `json:"size"`
+                Capacity int     `json:"capacity"`
+        }
+        
+        if err := json.Unmarshal(data, &amp;container); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        
+        <span class="cov8" title="1">ht.capacity = container.Capacity
+        ht.buckets = make([]*HashTableNode, ht.capacity)
+        ht.size = 0
+        
+        for _, entry := range container.Entries </span><span class="cov8" title="1">{
+                ht.Insert(entry.Key, entry.Value)
+        }</span>
+        
+        <span class="cov8" title="1">return nil</span>
+}</pre>
+		
+		<pre class="file" id="file4" style="display: none">package containers
+
+import (
+        "encoding/json"
+        "fmt"
+        "strings"
+)
+
+type QueueNode struct {
+        data string
+        next *QueueNode
+}
+
+type Queue struct {
+        front *QueueNode
+        rear  *QueueNode
+        size  int
+}
+
+func NewQueue() *Queue <span class="cov8" title="1">{
+        return &amp;Queue{
+                front: nil,
+                rear:  nil,
+                size:  0,
+        }
+}</span>
+
+func (q *Queue) Enqueue(value string) <span class="cov8" title="1">{
+        newNode := &amp;QueueNode{data: value}
+        
+        if q.rear == nil </span><span class="cov8" title="1">{
+                q.front = newNode
+                q.rear = newNode
+        }</span> else<span class="cov8" title="1"> {
+                q.rear.next = newNode
+                q.rear = newNode
+        }</span>
+        <span class="cov8" title="1">q.size++</span>
+}
+
+func (q *Queue) Dequeue() (string, error) <span class="cov8" title="1">{
+        if q.front == nil </span><span class="cov0" title="0">{
+                return "", fmt.Errorf("queue is empty")
+        }</span>
+        
+        <span class="cov8" title="1">value := q.front.data
+        q.front = q.front.next
+        
+        if q.front == nil </span><span class="cov8" title="1">{
+                q.rear = nil
+        }</span>
+        
+        <span class="cov8" title="1">q.size--
+        return value, nil</span>
+}
+
+func (q *Queue) Peek() (string, error) <span class="cov8" title="1">{
+        if q.front == nil </span><span class="cov0" title="0">{
+                return "", fmt.Errorf("queue is empty")
+        }</span>
+        <span class="cov8" title="1">return q.front.data, nil</span>
+}
+
+func (q *Queue) Size() int <span class="cov8" title="1">{
+        return q.size
+}</span>
+
+func (q *Queue) IsEmpty() bool <span class="cov8" title="1">{
+        return q.size == 0
+}</span>
+
+func (q *Queue) Clear() <span class="cov8" title="1">{
+        q.front = nil
+        q.rear = nil
+        q.size = 0
+}</span>
+
+func (q *Queue) String() string <span class="cov8" title="1">{
+        if q.front == nil </span><span class="cov8" title="1">{
+                return "[]"
+        }</span>
+        
+        <span class="cov8" title="1">var sb strings.Builder
+        sb.WriteString("[")
+        
+        current := q.front
+        for current != nil </span><span class="cov8" title="1">{
+                sb.WriteString(current.data)
+                if current.next != nil </span><span class="cov8" title="1">{
+                        sb.WriteString(" -&gt; ")
+                }</span>
+                <span class="cov8" title="1">current = current.next</span>
+        }
+        <span class="cov8" title="1">sb.WriteString("]")
+        return sb.String()</span>
+}
+
+func (q *Queue) Serialize() ([]byte, error) <span class="cov8" title="1">{
+        type QueueNodeData struct {
+                Data string `json:"data"`
+        }
+        
+        var nodes []QueueNodeData
+        current := q.front
+        for current != nil </span><span class="cov8" title="1">{
+                nodes = append(nodes, QueueNodeData{Data: current.data})
+                current = current.next
+        }</span>
+        
+        <span class="cov8" title="1">data := map[string]interface{}{
+                "nodes": nodes,
+                "size":  q.size,
+        }
+        
+        return json.Marshal(data)</span>
+}
+
+func (q *Queue) Deserialize(data []byte) error <span class="cov8" title="1">{
+        type QueueNodeData struct {
+                Data string `json:"data"`
+        }
+        
+        var container struct {
+                Nodes []QueueNodeData `json:"nodes"`
+                Size  int             `json:"size"`
+        }
+        
+        if err := json.Unmarshal(data, &amp;container); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        
+        <span class="cov8" title="1">q.Clear()
+        for _, node := range container.Nodes </span><span class="cov8" title="1">{
+                q.Enqueue(node.Data)
+        }</span>
+        
+        <span class="cov8" title="1">return nil</span>
+}</pre>
+		
+		<pre class="file" id="file5" style="display: none">package containers
+
+import (
+        "encoding/json"
+        "fmt"
+        "strings"
+)
+
+type SLNode struct {
+        value string
+        next  *SLNode
+}
+
+type SLList struct {
+        head *SLNode
+        tail *SLNode
+        size int
+}
+
+func NewSLList() *SLList <span class="cov8" title="1">{
+        return &amp;SLList{
+                head: nil,
+                tail: nil,
+                size: 0,
+        }
+}</span>
+
+func (l *SLList) AddToHead(value string) <span class="cov8" title="1">{
+        newNode := &amp;SLNode{value: value}
+        
+        if l.head == nil </span><span class="cov8" title="1">{
+                l.head = newNode
+                l.tail = newNode
+        }</span> else<span class="cov0" title="0"> {
+                newNode.next = l.head
+                l.head = newNode
+        }</span>
+        <span class="cov8" title="1">l.size++</span>
+}
+
+func (l *SLList) AddToTail(value string) <span class="cov8" title="1">{
+        newNode := &amp;SLNode{value: value}
+        
+        if l.tail == nil </span><span class="cov8" title="1">{
+                l.head = newNode
+                l.tail = newNode
+        }</span> else<span class="cov8" title="1"> {
+                l.tail.next = newNode
+                l.tail = newNode
+        }</span>
+        <span class="cov8" title="1">l.size++</span>
+}
+
+func (l *SLList) AddBefore(targetValue, newValue string) error <span class="cov8" title="1">{
+        if l.head == nil </span><span class="cov8" title="1">{
+                return fmt.Errorf("list is empty")
+        }</span>
+        
+        <span class="cov8" title="1">if l.head.value == targetValue </span><span class="cov0" title="0">{
+                l.AddToHead(newValue)
+                return nil
+        }</span>
+        
+        <span class="cov8" title="1">current := l.head
+        for current.next != nil &amp;&amp; current.next.value != targetValue </span><span class="cov0" title="0">{
+                current = current.next
+        }</span>
+        
+        <span class="cov8" title="1">if current.next == nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("target value not found")
+        }</span>
+        
+        <span class="cov8" title="1">newNode := &amp;SLNode{value: newValue}
+        newNode.next = current.next
+        current.next = newNode
+        l.size++
+        return nil</span>
+}
+
+func (l *SLList) AddAfter(targetValue, newValue string) error <span class="cov8" title="1">{
+        current := l.head
+        for current != nil &amp;&amp; current.value != targetValue </span><span class="cov0" title="0">{
+                current = current.next
+        }</span>
+        
+        <span class="cov8" title="1">if current == nil </span><span class="cov8" title="1">{
+                return fmt.Errorf("target value not found")
+        }</span>
+        
+        <span class="cov8" title="1">newNode := &amp;SLNode{value: newValue}
+        newNode.next = current.next
+        current.next = newNode
+        
+        if current == l.tail </span><span class="cov0" title="0">{
+                l.tail = newNode
+        }</span>
+        <span class="cov8" title="1">l.size++
+        return nil</span>
+}
+
+func (l *SLList) RemoveHead() error <span class="cov8" title="1">{
+        if l.head == nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("list is empty")
+        }</span>
+        
+        <span class="cov8" title="1">if l.head == l.tail </span><span class="cov0" title="0">{
+                l.head = nil
+                l.tail = nil
+        }</span> else<span class="cov8" title="1"> {
+                l.head = l.head.next
+        }</span>
+        <span class="cov8" title="1">l.size--
+        return nil</span>
+}
+
+func (l *SLList) RemoveTail() error <span class="cov8" title="1">{
+        if l.tail == nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("list is empty")
+        }</span>
+        
+        <span class="cov8" title="1">if l.head == l.tail </span><span class="cov8" title="1">{
+                l.head = nil
+                l.tail = nil
+        }</span> else<span class="cov8" title="1"> {
+                current := l.head
+                for current.next != l.tail </span><span class="cov8" title="1">{
+                        current = current.next
+                }</span>
+                <span class="cov8" title="1">current.next = nil
+                l.tail = current</span>
+        }
+        <span class="cov8" title="1">l.size--
+        return nil</span>
+}
+
+func (l *SLList) RemoveByValue(value string) error <span class="cov8" title="1">{
+        if l.head == nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("list is empty")
+        }</span>
+        
+        <span class="cov8" title="1">if l.head.value == value </span><span class="cov0" title="0">{
+                return l.RemoveHead()
+        }</span>
+        
+        <span class="cov8" title="1">current := l.head
+        for current.next != nil &amp;&amp; current.next.value != value </span><span class="cov0" title="0">{
+                current = current.next
+        }</span>
+        
+        <span class="cov8" title="1">if current.next == nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("value not found")
+        }</span>
+        
+        <span class="cov8" title="1">if current.next == l.tail </span><span class="cov8" title="1">{
+                l.tail = current
+        }</span>
+        <span class="cov8" title="1">current.next = current.next.next
+        l.size--
+        return nil</span>
+}
+
+func (l *SLList) Find(value string) *SLNode <span class="cov8" title="1">{
+        current := l.head
+        for current != nil </span><span class="cov8" title="1">{
+                if current.value == value </span><span class="cov8" title="1">{
+                        return current
+                }</span>
+                <span class="cov8" title="1">current = current.next</span>
+        }
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (l *SLList) Contains(value string) bool <span class="cov8" title="1">{
+        return l.Find(value) != nil
+}</span>
+
+func (l *SLList) Size() int <span class="cov8" title="1">{
+        return l.size
+}</span>
+
+func (l *SLList) IsEmpty() bool <span class="cov8" title="1">{
+        return l.size == 0
+}</span>
+
+func (l *SLList) Clear() <span class="cov8" title="1">{
+        l.head = nil
+        l.tail = nil
+        l.size = 0
+}</span>
+
+
+func (l *SLList) String() string <span class="cov8" title="1">{
+        if l.head == nil </span><span class="cov8" title="1">{
+                return "[]"
+        }</span>
+        
+        <span class="cov8" title="1">var sb strings.Builder
+        sb.WriteString("[")
+        
+        current := l.head
+        for current != nil </span><span class="cov8" title="1">{
+                sb.WriteString(current.value)
+                if current.next != nil </span><span class="cov8" title="1">{
+                        sb.WriteString(" -&gt; ")
+                }</span>
+                <span class="cov8" title="1">current = current.next</span>
+        }
+        <span class="cov8" title="1">sb.WriteString("]")
+        return sb.String()</span>
+}
+
+func (l *SLList) Serialize() ([]byte, error) <span class="cov8" title="1">{
+        type ListNode struct {
+                Value string `json:"value"`
+        }
+        
+        var nodes []ListNode
+        current := l.head
+        for current != nil </span><span class="cov8" title="1">{
+                nodes = append(nodes, ListNode{Value: current.value})
+                current = current.next
+        }</span>
+        
+        <span class="cov8" title="1">data := map[string]interface{}{
+                "nodes": nodes,
+                "size":  l.size,
+        }
+        
+        return json.Marshal(data)</span>
+}
+
+func (l *SLList) Deserialize(data []byte) error <span class="cov8" title="1">{
+        type ListNode struct {
+                Value string `json:"value"`
+        }
+        
+        var container struct {
+                Nodes []ListNode `json:"nodes"`
+                Size  int        `json:"size"`
+        }
+        
+        if err := json.Unmarshal(data, &amp;container); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        
+        <span class="cov8" title="1">l.Clear()
+        for _, node := range container.Nodes </span><span class="cov8" title="1">{
+                l.AddToTail(node.Value)
+        }</span>
+        
+        <span class="cov8" title="1">return nil</span>
+}</pre>
+		
+		<pre class="file" id="file6" style="display: none">package containers
+
+import (
+        "encoding/json"
+        "fmt"
+        "strings"
+)
+
+type StackNode struct {
+        data string
+        next *StackNode
+}
+
+type Stack struct {
+        top  *StackNode
+        size int
+}
+
+func NewStack() *Stack <span class="cov8" title="1">{
+        return &amp;Stack{
+                top:  nil,
+                size: 0,
+        }
+}</span>
+
+func (s *Stack) Push(value string) <span class="cov8" title="1">{
+        newNode := &amp;StackNode{data: value, next: s.top}
+        s.top = newNode
+        s.size++
+}</span>
+
+func (s *Stack) Pop() (string, error) <span class="cov8" title="1">{
+        if s.top == nil </span><span class="cov8" title="1">{
+                return "", fmt.Errorf("stack is empty")
+        }</span>
+        
+        <span class="cov8" title="1">value := s.top.data
+        s.top = s.top.next
+        s.size--
+        return value, nil</span>
+}
+
+func (s *Stack) Peek() (string, error) <span class="cov8" title="1">{
+        if s.top == nil </span><span class="cov8" title="1">{
+                return "", fmt.Errorf("stack is empty")
+        }</span>
+        <span class="cov8" title="1">return s.top.data, nil</span>
+}
+
+func (s *Stack) Size() int <span class="cov8" title="1">{
+        return s.size
+}</span>
+
+func (s *Stack) IsEmpty() bool <span class="cov8" title="1">{
+        return s.size == 0
+}</span>
+
+func (s *Stack) Clear() <span class="cov8" title="1">{
+        s.top = nil
+        s.size = 0
+}</span>
+
+func (s *Stack) String() string <span class="cov8" title="1">{
+        if s.top == nil </span><span class="cov8" title="1">{
+                return "[]"
+        }</span>
+        
+        <span class="cov8" title="1">var sb strings.Builder
+        sb.WriteString("[")
+        
+        current := s.top
+        for current != nil </span><span class="cov8" title="1">{
+                sb.WriteString(current.data)
+                if current.next != nil </span><span class="cov8" title="1">{
+                        sb.WriteString(" -&gt; ")
+                }</span>
+                <span class="cov8" title="1">current = current.next</span>
+        }
+        <span class="cov8" title="1">sb.WriteString("]")
+        return sb.String()</span>
+}
+
+func (s *Stack) Serialize() ([]byte, error) <span class="cov8" title="1">{
+        type StackNodeData struct {
+                Data string `json:"data"`
+        }
+        
+        var nodes []StackNodeData
+        current := s.top
+        for current != nil </span><span class="cov8" title="1">{
+                nodes = append(nodes, StackNodeData{Data: current.data})
+                current = current.next
+        }</span>
+        
+        <span class="cov8" title="1">for i, j := 0, len(nodes)-1; i &lt; j; i, j = i+1, j-1 </span><span class="cov8" title="1">{
+                nodes[i], nodes[j] = nodes[j], nodes[i]
+        }</span>
+        
+        <span class="cov8" title="1">data := map[string]interface{}{
+                "nodes": nodes,
+                "size":  s.size,
+        }
+        
+        return json.Marshal(data)</span>
+}
+
+func (s *Stack) Deserialize(data []byte) error <span class="cov8" title="1">{
+        type StackNodeData struct {
+                Data string `json:"data"`
+        }
+        
+        var container struct {
+                Nodes []StackNodeData `json:"nodes"`
+                Size  int             `json:"size"`
+        }
+        
+        if err := json.Unmarshal(data, &amp;container); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        
+        <span class="cov8" title="1">s.Clear()
+        for _, node := range container.Nodes </span><span class="cov8" title="1">{
+                s.Push(node.Data)
+        }</span>
+        
+        <span class="cov8" title="1">return nil</span>
+}</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
